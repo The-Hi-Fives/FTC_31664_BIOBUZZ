@@ -13,11 +13,13 @@ public class RightHiveLaunchAuto extends LinearOpMode {
 
     enum AutoStep {
         DRIVE_SLIGHTLY_FORWARD,
-        LAUNCH,
         ROTATE_180,
-        DRIVE_LEFT,
+        LAUNCH,
+        LAUNCH_AND_NUDGE,
+        DRIVE_LEFT_1,
         DRIVE_FORWARD,
-        DRIVE_LEFT_INTO_PARK,
+        DRIVE_LEFT_2,
+        DRIVE_FORWARD_INTO_PARK,
         END,
     }
 
@@ -52,33 +54,54 @@ public class RightHiveLaunchAuto extends LinearOpMode {
 
                 case ROTATE_180:
 
-                    robot.macanumDrive(0,0,1.0,500,0);
+                    robot.macanumDrive(0,0,1.0,513,0);
 
                     if (runtime.milliseconds() > current_runtime + 3600) { // wait 200 milliseconds
                         robot.macanumDrive(0,0,0,500,0);
-                        current_step = AutoStep.LAUNCH; // go to the next step
+                        current_step = AutoStep.LAUNCH_AND_NUDGE; // go to the next step
                         current_runtime = runtime.milliseconds(); // set the current_runtime
                     }
                     break;
 
-                case LAUNCH: // do the second
+                case LAUNCH:
 
-                    // direction code
-                    robot.intakeAuto(1.0);
                     robot.launchAuto(this,RobotEngine.BALL_TYPE.POLLEN,0.95);
-
 
                     if (runtime.milliseconds() > current_runtime + 5000) { // wait 5000 milliseconds
 
                         robot.intakeAuto(0.0);
                         robot.resetLaunch(); //  reset the launch
-                        current_step = AutoStep.DRIVE_LEFT; // end the auto
+                        current_step = AutoStep.LAUNCH_AND_NUDGE; // end the auto
                         current_runtime = runtime.milliseconds(); // set the current_runtime
 
                     }
 
                     break;
-                case DRIVE_LEFT: // drive into park
+                case LAUNCH_AND_NUDGE: // if everything breaks, this is the culprit
+
+                    // direction code
+                    robot.launchAuto(this,RobotEngine.BALL_TYPE.POLLEN,0.95);
+
+                    // get the current 0.1 of a second
+                    double current_time = Math.floor((runtime.milliseconds() - current_runtime)/100);
+
+                    if (current_time % 2 == 0) { // check if the number is even
+                        robot.intakeAuto(-1.0);
+                    } else {
+                        robot.intakeAuto(1.0);
+                    }
+
+                    if (runtime.milliseconds() > current_runtime + 6000) { // wait 5000 milliseconds
+
+                        robot.intakeAuto(0.0);
+                        robot.resetLaunch(); //  reset the launch
+                        current_step = AutoStep.DRIVE_LEFT_1; // end the auto
+                        current_runtime = runtime.milliseconds(); // set the current_runtime
+
+                    }
+
+                    break;
+                case DRIVE_LEFT_1: // drive into park
 
                     robot.macanumDrive(0,1.0,0,700,0);
 
@@ -93,16 +116,26 @@ public class RightHiveLaunchAuto extends LinearOpMode {
 
                     robot.macanumDrive(-1.0,0,0,1000,0);
 
-                    if (runtime.milliseconds() > current_runtime + 4000) { // wait
-                        current_step = AutoStep.DRIVE_LEFT_INTO_PARK; // end the auto
+                    if (runtime.milliseconds() > current_runtime + 2500) { // wait
+                        current_step = AutoStep.DRIVE_LEFT_2; // end the auto
                         current_runtime = runtime.milliseconds();
                     }
 
                     break;
 
-                case DRIVE_LEFT_INTO_PARK:
+                case DRIVE_LEFT_2:
 
                     robot.macanumDrive(0,1.0,0,500,0);
+
+                    if (runtime.milliseconds() > current_runtime + 1700) { // wait
+                        current_step = AutoStep.DRIVE_FORWARD_INTO_PARK; // end the auto
+                        current_runtime = runtime.milliseconds();
+                    }
+
+                    break;
+                case DRIVE_FORWARD_INTO_PARK:
+
+                    robot.macanumDrive(-1.0,0,0,500,0);
 
                     if (runtime.milliseconds() > current_runtime + 2000) { // wait
                         current_step = AutoStep.END; // end the auto

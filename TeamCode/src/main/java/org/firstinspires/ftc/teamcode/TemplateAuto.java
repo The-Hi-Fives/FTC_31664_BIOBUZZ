@@ -60,6 +60,7 @@ public class TemplateAuto extends LinearOpMode {
                 case END:
 
                     robot.macanumDrive(0,0,0,0,0); // stop the robot
+                    robot.intakeAuto(0);
 
                     break;
 
